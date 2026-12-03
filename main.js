@@ -253,7 +253,7 @@ async function initScene() {
   const layout = () => {
     const w = window.innerWidth;
     if (w >= 1100) { graph.position.set(2.9, 0.15, 0); graph.scale.setScalar(0.72); maxOpacity = 1; }
-    else if (w >= 700) { graph.position.set(1.9, 0.3, -1); graph.scale.setScalar(0.6); maxOpacity = 0.8; }
+    else if (w >= 700) { graph.position.set(3.0, -1.9, -1); graph.scale.setScalar(0.48); maxOpacity = 0.75; }
     else { graph.position.set(0, -5.3, -5); graph.scale.setScalar(0.5); maxOpacity = 0.75; }
   };
   layout();
