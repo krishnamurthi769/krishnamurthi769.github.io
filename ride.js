@@ -280,7 +280,7 @@ function start() {
   });
   ScrollTrigger.addEventListener("refresh", () => build());
   ScrollTrigger.refresh();
-  // Old links to the classic page used #contact etc.: send them to the terminus
+  // Old links used #contact etc.: send them to the terminus
   if (/^#(contact|terminus)$/.test(location.hash)) requestAnimationFrame(() => goTo(stations.length - 1, true));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
   // Our own debounced refresh, so a resize always re-measures the pin

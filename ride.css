@@ -215,7 +215,7 @@ h1, h2, h3 { margin: 0; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .hud-btn small, .hud-actions a[href="classic/"] { display: none; }
+  .hud-btn small, .hud-gh { display: none; }
   .ticket { grid-template-columns: 1fr; }
   .ticket-stub { flex-direction: row; gap: 14px; border-left: 0; border-top: 2px dashed var(--ink); padding: 14px; }
   .ticket-stub::before, .ticket-stub::after { display: none; }
