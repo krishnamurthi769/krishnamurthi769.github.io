@@ -30,9 +30,16 @@ const sectionObserver = new IntersectionObserver(
 );
 sections.forEach((s) => sectionObserver.observe(s));
 
+// GSAP (fx.js) takes over reveals and counters when it loads; this is the fallback.
+const useGsap = !!window.gsap && !reduceMotion;
+window.__useGsap = useGsap;
+if (!useGsap) document.querySelectorAll(".hero-copy").forEach((el) => (el.style.opacity = "1"));
+
 // Reveal on scroll
-const revealEls = document.querySelectorAll(".reveal");
-if (reduceMotion || !("IntersectionObserver" in window)) {
+const revealEls = useGsap ? [] : document.querySelectorAll(".reveal");
+if (useGsap) {
+  /* handled in fx.js */
+} else if (reduceMotion || !("IntersectionObserver" in window)) {
   revealEls.forEach((el) => el.classList.add("in"));
 } else {
   const revealObserver = new IntersectionObserver(
@@ -73,7 +80,7 @@ const counterObserver = new IntersectionObserver(
   },
   { threshold: 0.6 }
 );
-counters.forEach((c) => counterObserver.observe(c));
+if (!useGsap) counters.forEach((c) => counterObserver.observe(c));
 
 // 3D tilt on cards (mouse only)
 if (finePointer && !reduceMotion) {
