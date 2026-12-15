@@ -31,7 +31,8 @@ function run() {
   const h1 = document.querySelector(".hero h1");
   const name = h1.textContent.trim();
   h1.setAttribute("aria-label", name);
-  h1.innerHTML = [...name].map((c) => (c === " " ? '<span class="sp"></span>' : `<span class="ch" aria-hidden="true">${c}</span>`)).join("");
+  // Letters are wrapped per word so a name never breaks mid-word
+  h1.innerHTML = name.split(/\s+/).map((w) => `<span class="word">${[...w].map((c) => `<span class="ch" aria-hidden="true">${c}</span>`).join("")}</span>`).join('<span class="sp"> </span>');
 
   const heroCopy = document.querySelector(".hero-copy");
   gsap.set(heroCopy, { opacity: 1 });
@@ -59,7 +60,7 @@ function run() {
     rot.forEach((el, i) => {
       const next = rot[(i + 1) % rot.length];
       rt.to(el, { yPercent: -60, autoAlpha: 0, duration: 0.5, ease: "power2.in" }, "+=2.1")
-        .fromTo(next, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.55, ease: "power3.out" });
+        .fromTo(next, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.55, ease: "power3.out" }, "<0.2");
     });
   }
 

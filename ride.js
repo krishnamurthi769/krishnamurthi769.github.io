@@ -90,10 +90,10 @@ function start() {
   const proxy = { x: 0 };
   let lastX = 0, wheelAngle = 0, puffClock = 0, scale = 1, exhaust = { x: 0, y: 0 };
 
-  function build(keepProgress) {
-    const prev = keepProgress && st ? st.progress : 0;
-    if (tl) tl.kill();
-    if (st) st.kill();
+  // build() only lays out the track and the timeline. The pin is created once
+  // and ScrollTrigger re-measures it on resize; we rebuild after each refresh.
+  function build() {
+    if (tl) { gsap.killTweensOf(tl); tl.kill(); }
     gsap.set(notices, { clearProps: "all" });
 
     const W = stage.clientWidth;
@@ -145,19 +145,12 @@ function start() {
     });
     tl.eventCallback("onUpdate", render);
 
-    const H = stage.clientHeight;
-    st = ScrollTrigger.create({
-      trigger: stage,
-      start: "top top",
-      end: () => "+=" + Math.round(tl.duration() * H * 0.8),
-      pin: true,
-      scrub: 0.9,
-      animation: tl,
-      invalidateOnRefresh: false,
-    });
-    ScrollTrigger.refresh();
-    if (keepProgress) window.scrollTo(0, st.start + prev * (st.end - st.start));
+    tl.progress(st ? st.progress : 0);
     render();
+  }
+
+  function scrubTo(p) {
+    gsap.to(tl, { progress: p, duration: 0.9, ease: "power3.out", overwrite: true });
   }
 
   /* ---------- Per-frame render ---------- */
@@ -248,11 +241,12 @@ function start() {
   }
 
   /* ---------- Navigation ---------- */
-  function goTo(i) {
+  function goTo(i, instant) {
     if (!st) return;
     const t = arrivals[i] + 0.2;
     const y = st.start + (t / tl.duration()) * (st.end - st.start);
-    window.scrollTo({ top: Math.round(y), behavior: "smooth" });
+    window.scrollTo({ top: Math.round(y), behavior: instant ? "instant" : "smooth" });
+    if (instant) tl.progress(t / tl.duration());
   }
   // Keyboard users: focusing a link inside a station rides to it
   stations.forEach((s, i) => s.addEventListener("focusin", () => goTo(i)));
@@ -274,14 +268,27 @@ function start() {
   });
 
   /* ---------- Go ---------- */
-  build(false);
-  let lastW = window.innerWidth;
-  let rt;
-  window.addEventListener("resize", () => {
-    if (Math.abs(window.innerWidth - lastW) < 40) return; // ignore mobile URL-bar jitter
-    lastW = window.innerWidth;
-    clearTimeout(rt);
-    rt = setTimeout(() => build(true), 200);
+  build();
+  const H = () => stage.offsetHeight || window.innerHeight;
+  st = ScrollTrigger.create({
+    trigger: stage,
+    start: "top top",
+    end: () => "+=" + Math.round(tl.duration() * H() * 0.8),
+    pin: true,
+    invalidateOnRefresh: true,
+    onUpdate: (self) => scrubTo(self.progress),
   });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => build(true));
+  ScrollTrigger.addEventListener("refresh", () => build());
+  ScrollTrigger.refresh();
+  // Old links to the classic page used #contact etc.: send them to the terminus
+  if (/^#(contact|terminus)$/.test(location.hash)) requestAnimationFrame(() => goTo(stations.length - 1, true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+  // Our own debounced refresh, so a resize always re-measures the pin
+  let lastW = window.innerWidth, lastH = window.innerHeight, rt;
+  window.addEventListener("resize", () => {
+    // ignore small height changes (mobile URL bar showing and hiding)
+    if (Math.abs(window.innerWidth - lastW) < 40 && Math.abs(window.innerHeight - lastH) < 120) return;
+    clearTimeout(rt);
+    rt = setTimeout(() => { lastW = window.innerWidth; lastH = window.innerHeight; ScrollTrigger.refresh(); setTimeout(() => ScrollTrigger.refresh(), 300); }, 350); // second pass settles a pin resized at the very end
+  });
 }

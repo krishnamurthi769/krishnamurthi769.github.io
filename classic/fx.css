@@ -101,3 +101,4 @@
   .gc-line mark.q-ok { background: rgba(52, 211, 153, 0.16); color: #a7f3d0; }
   .cursor, .cursor-dot, .progress { display: none; }
 }
+.hero h1 .word { display: inline-block; white-space: nowrap; }
