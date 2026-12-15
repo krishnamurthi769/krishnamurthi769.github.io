@@ -4,6 +4,8 @@
    The ride brakes at each station, shows its notice, then pulls away.
    ========================================================= */
 
+import { placeCast } from "./props.js?v=7";
+
 const root = document.documentElement;
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -86,7 +88,7 @@ function start() {
   }
 
   /* ---------- Geometry + timeline (rebuilt on resize) ---------- */
-  let st, tl, stops = [], arrivals = [];
+  let st, tl, stops = [], arrivals = [], geo = [], castCtx;
   const proxy = { x: 0 };
   let lastX = 0, wheelAngle = 0, puffClock = 0, scale = 1, exhaust = { x: 0, y: 0 };
 
@@ -94,32 +96,38 @@ function start() {
   // and ScrollTrigger re-measures it on resize; we rebuild after each refresh.
   function build() {
     if (tl) { gsap.killTweensOf(tl); tl.kill(); }
+    if (castCtx) castCtx.revert();
     gsap.set(notices, { clearProps: "all" });
 
     const W = stage.clientWidth;
     const mobile = W < 700;
-    const trainW = mobile ? Math.min(W * 1.05, 520) : Math.min(Math.max(W * 0.46, 480), 680);
+    // On phones the train is shorter so the platform (and its people) shows on the right
+    const trainW = mobile ? Math.min(W * 0.8, 440) : Math.min(Math.max(W * 0.46, 480), 680);
     const trainH = (trainW * 132) / 760;
     scale = trainW / 760;
     stage.style.setProperty("--train-w", trainW + "px");
     stage.style.setProperty("--train-h", trainH + "px");
-    const trainLeft = mobile ? W - trainW + trainW * 0.05 : W * 0.44 - trainW;
+    const trainLeft = mobile ? W * 0.74 - trainW : W * 0.44 - trainW;
+    const trainEnd = trainLeft + trainW;
     gsap.set(train, { x: trainLeft });
     exhaust = { x: 569 * scale, y: 6 * scale };
 
     const focusX = mobile ? W / 2 : W * 0.7;
     const gap = mobile ? Math.max(W * 1.35, 560) : Math.max(W * 1.15, 1250);
     platformsBox.innerHTML = "";
+    geo = [];
     stops = stations.map((s, i) => {
       const left = 300 + i * gap;
       s.style.left = left + "px";
       const cw = s.offsetWidth;
+      const half = Math.max(cw / 2 + 180, W * 0.75);
       const p = document.createElement("div");
       p.className = "platform";
-      p.style.left = left - 180 + "px";
-      p.style.width = cw + 360 + "px";
+      p.style.left = left + cw / 2 - half + "px";
+      p.style.width = half * 2 + "px";
       platformsBox.appendChild(p);
       const fx = Math.min(Math.max(focusX, cw / 2 + 16), W - cw / 2 - 16);
+      geo.push({ left, cw, fx });
       return -(left + cw / 2 - fx);
     });
 
@@ -163,6 +171,13 @@ function start() {
       tl.to({}, { duration: i === stops.length - 1 ? 0.9 : 0.75 });
     });
     tl.eventCallback("onUpdate", render);
+
+    // People and props on the platforms
+    castCtx = placeCast({
+      gsap, box: platformsBox, stations, geo, W, trainEnd, mobile, tl, arrivals,
+      figH: mobile ? trainH * 0.95 : trainH * 0.72,
+      showBubbles: !mobile,
+    });
 
     tl.progress(st ? st.progress : 0);
     render();

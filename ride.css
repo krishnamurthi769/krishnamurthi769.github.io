@@ -312,3 +312,9 @@ h1, h2, h3 { margin: 0; }
   .logo-word { font-size: 15px; }
   .chips span { font-size: 10px; }
 }
+
+/* ---------- Platform cast ---------- */
+.cast { position: absolute; bottom: calc(var(--track-h) + 30px); height: 0; }
+.cast .fig { position: absolute; left: 0; bottom: 0; overflow: visible; display: block; }
+.bubble { position: absolute; left: calc(100% + 4px); bottom: calc(var(--train-h) * 0.72 * 0.55); white-space: nowrap; font: 700 12px var(--body); background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 12px 12px 12px 3px; padding: 3px 9px; visibility: hidden; opacity: 0; }
+.bubble::after { content: ""; position: absolute; left: -9px; bottom: 2px; border: 5px solid transparent; border-right-color: var(--ink); }
