@@ -293,3 +293,22 @@ h1, h2, h3 { margin: 0; }
   #st-gapcheck .tk { grid-template-columns: 34px 1fr; padding: 4px 8px; }
   #st-gapcheck .tk-stamp { grid-row: auto; width: 32px; height: 32px; font-size: 10px; }
 }
+
+/* Startoindia year-one chips */
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 2px; }
+.chips span { font: 600 11px var(--body); background: #fff; border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 8px; }
+
+/* Mobile ticket: never wider than the screen */
+.ticket { grid-template-columns: minmax(0, 1fr) 150px; }
+.ticket-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ticket-grid dd, .ticket-sub, .ticket-rail { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .ticket { grid-template-columns: minmax(0, 1fr); }
+  .ticket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .ticket-grid dd { font-size: 13px; }
+  .ticket-grid > div { padding: 8px 10px; }
+  .logo-word { font-size: 15px; }
+  .chips span { font-size: 10px; }
+}

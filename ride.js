@@ -127,6 +127,25 @@ function start() {
     const last = stops[stops.length - 1];
     skyline.style.left = W * 0.05 - last * 0.55 + "px";
 
+    // Track and poles run the whole route, however wide the screen
+    const routeLen = 300 + stations.length * gap + W * 2 + 2000;
+    for (const el of world.querySelectorAll(".track, .poles")) { el.style.right = "auto"; el.style.width = routeLen + 2000 + "px"; }
+
+    // Shrink any station that would run under the top bar (short screens)
+    const hudH = document.querySelector(".hud").offsetHeight;
+    const H = stage.clientHeight;
+    const postH = trainH * 0.9;
+    stations.forEach((s) => {
+      s.style.transform = "";
+      const bottom = parseFloat(getComputedStyle(s).bottom);
+      const avail = H - bottom - hudH - 14;
+      const h = s.offsetHeight;
+      if (h > avail) {
+        s.style.transformOrigin = `50% ${h + postH}px`;
+        s.style.transform = `scale(${Math.max(0.55, avail / h).toFixed(3)})`;
+      }
+    });
+
     proxy.x = stops[0];
     lastX = proxy.x;
     tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
